@@ -4,6 +4,7 @@ const modulos = [
   {
     titulo: 'Mis experiencias',
     descripcion: 'Registra y administra tus servicios turisticos.',
+    ruta: '/prestador/experiencias',
   },
   {
     titulo: 'Disponibilidad',

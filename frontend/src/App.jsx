@@ -63,6 +63,18 @@ const GestionPrestadoresPage = lazy(
   () => import('./pages/admin/GestionPrestadoresPage')
 )
 
+const MisExperienciasPage = lazy(
+  () => import('./pages/prestador/MisExperienciasPage')
+)
+
+const CrearExperienciaPage = lazy(
+  () => import('./pages/prestador/CrearExperienciaPage')
+)
+
+const EditarExperienciaPage = lazy(
+  () => import('./pages/prestador/EditarExperienciaPage')
+)
+
 function RedireccionPanel() {
   const { autenticado, rol } = useAuth()
 
@@ -202,6 +214,33 @@ export default function App() {
             />
 
             <Route
+              path="/prestador/experiencias"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <MisExperienciasPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/prestador/experiencias/nueva"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <CrearExperienciaPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/prestador/experiencias/:id/editar"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <EditarExperienciaPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="*"
               element={<Navigate to="/" replace />}
             />
@@ -215,4 +254,5 @@ export default function App() {
     </BrowserRouter>
   )
 }
+
 
