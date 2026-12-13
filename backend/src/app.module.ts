@@ -14,6 +14,7 @@ import { ExperienciasModule } from './experiencias/experiencias.module';
 import { DisponibilidadModule } from './disponibilidad/disponibilidad.module';
 import { ReservasModule } from './reservas/reservas.module';
 import { EstadisticasModule } from './estadisticas/estadisticas.module';
+import { UsuariosAdminModule } from './usuarios-admin/usuarios-admin.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { EstadisticasModule } from './estadisticas/estadisticas.module';
     DisponibilidadModule,
     ReservasModule,
     EstadisticasModule,
+    UsuariosAdminModule,
   ],
 
   controllers: [AppController],
