@@ -631,4 +631,516 @@ export class EstadisticasService {
       fecha_generacion: new Date().toISOString(),
     };
   }
+
+  // Estadisticas globales del administrador.
+
+  async obtenerEstadisticasAdmin(
+    dto: FiltroEstadisticasDto,
+  ) {
+    const periodo = this.obtenerPeriodo(dto);
+
+    const resultado = await this.databaseService.query(
+      `
+      WITH resumen_usuarios AS (
+        SELECT
+          COUNT(*)::integer AS usuarios_totales,
+          COUNT(*) FILTER (
+            WHERE activo = TRUE
+          )::integer AS usuarios_activos,
+          COUNT(*) FILTER (
+            WHERE activo = FALSE
+          )::integer AS usuarios_inactivos,
+          COUNT(*) FILTER (
+            WHERE rol = 'visitante'
+          )::integer AS usuarios_visitantes,
+          COUNT(*) FILTER (
+            WHERE rol = 'prestador'
+          )::integer AS usuarios_prestadores,
+          COUNT(*) FILTER (
+            WHERE rol = 'administrador'
+          )::integer AS usuarios_administradores
+        FROM usuarios
+      ),
+
+      resumen_prestadores AS (
+        SELECT
+          COUNT(*)::integer AS prestadores_totales,
+          COUNT(*) FILTER (
+            WHERE estado = 'pendiente'
+          )::integer AS prestadores_pendientes,
+          COUNT(*) FILTER (
+            WHERE estado = 'aprobado'
+          )::integer AS prestadores_aprobados,
+          COUNT(*) FILTER (
+            WHERE estado = 'rechazado'
+          )::integer AS prestadores_rechazados,
+          COUNT(*) FILTER (
+            WHERE estado = 'suspendido'
+          )::integer AS prestadores_suspendidos
+        FROM prestadores
+      ),
+
+      resumen_rutas AS (
+        SELECT
+          COUNT(*)::integer AS rutas_totales,
+          COUNT(*) FILTER (
+            WHERE activo = TRUE
+          )::integer AS rutas_activas,
+          COUNT(*) FILTER (
+            WHERE activo = FALSE
+          )::integer AS rutas_inactivas
+        FROM rutas
+      ),
+
+      resumen_puntos AS (
+        SELECT
+          COUNT(*)::integer AS puntos_totales,
+          COUNT(*) FILTER (
+            WHERE activo = TRUE
+          )::integer AS puntos_activos
+        FROM puntos_interes
+      ),
+
+      resumen_experiencias AS (
+        SELECT
+          COUNT(*)::integer AS experiencias_totales,
+          COUNT(*) FILTER (
+            WHERE activo = TRUE
+          )::integer AS experiencias_activas,
+          COUNT(*) FILTER (
+            WHERE activo = FALSE
+          )::integer AS experiencias_inactivas
+        FROM experiencias
+      ),
+
+      horarios_periodo AS (
+        SELECT *
+        FROM disponibilidad
+        WHERE fecha BETWEEN $1::date AND $2::date
+      ),
+
+      reservas_periodo AS (
+        SELECT
+          r.*,
+          d.fecha,
+          d.id_experiencia
+        FROM reservas r
+        INNER JOIN horarios_periodo d
+          ON d.id_disponibilidad = r.id_disponibilidad
+      ),
+
+      resumen_reservas AS (
+        SELECT
+          COUNT(*)::integer AS total_reservas,
+
+          COUNT(*) FILTER (
+            WHERE estado = 'pendiente'
+          )::integer AS reservas_pendientes,
+
+          COUNT(*) FILTER (
+            WHERE estado = 'confirmada'
+          )::integer AS reservas_confirmadas,
+
+          COUNT(*) FILTER (
+            WHERE estado = 'completada'
+          )::integer AS reservas_completadas,
+
+          COUNT(*) FILTER (
+            WHERE estado = 'cancelada'
+          )::integer AS reservas_canceladas,
+
+          COUNT(*) FILTER (
+            WHERE estado = 'rechazada'
+          )::integer AS reservas_rechazadas,
+
+          COALESCE(
+            SUM(cantidad_personas) FILTER (
+              WHERE estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          )::bigint AS visitantes_confirmados,
+
+          COALESCE(
+            SUM(cantidad_personas) FILTER (
+              WHERE estado = 'completada'
+            ), 0
+          )::bigint AS visitantes_completados,
+
+          COALESCE(
+            SUM(monto_total) FILTER (
+              WHERE estado = 'pendiente'
+            ), 0
+          ) AS importe_pendiente,
+
+          COALESCE(
+            SUM(monto_total) FILTER (
+              WHERE estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          ) AS importe_confirmado,
+
+          COALESCE(
+            SUM(monto_total) FILTER (
+              WHERE estado = 'completada'
+            ), 0
+          ) AS importe_completado
+
+        FROM reservas_periodo
+      ),
+
+      resumen_disponibilidad AS (
+        SELECT
+          COUNT(*)::integer AS horarios_totales,
+
+          COUNT(*) FILTER (
+            WHERE activo = TRUE
+          )::integer AS horarios_activos,
+
+          COUNT(*) FILTER (
+            WHERE activo = FALSE
+          )::integer AS horarios_inactivos,
+
+          COALESCE(
+            SUM(cupos_totales), 0
+          )::bigint AS capacidad_total,
+
+          COALESCE(
+            SUM(cupos_disponibles), 0
+          )::bigint AS cupos_disponibles,
+
+          COALESCE(
+            SUM(cupos_totales - cupos_disponibles), 0
+          )::bigint AS cupos_comprometidos
+
+        FROM horarios_periodo
+      ),
+
+      calendario AS (
+        SELECT generate_series(
+          $1::date,
+          $2::date,
+          INTERVAL '1 day'
+        )::date AS fecha
+      ),
+
+      evolucion AS (
+        SELECT
+          c.fecha,
+
+          COUNT(r.id_reserva)::integer AS reservas,
+
+          COUNT(r.id_reserva) FILTER (
+            WHERE r.estado = 'pendiente'
+          )::integer AS pendientes,
+
+          COUNT(r.id_reserva) FILTER (
+            WHERE r.estado = 'confirmada'
+          )::integer AS confirmadas,
+
+          COUNT(r.id_reserva) FILTER (
+            WHERE r.estado = 'completada'
+          )::integer AS completadas,
+
+          COALESCE(
+            SUM(r.cantidad_personas) FILTER (
+              WHERE r.estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          )::bigint AS visitantes,
+
+          COALESCE(
+            SUM(r.monto_total) FILTER (
+              WHERE r.estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          ) AS importe_confirmado
+
+        FROM calendario c
+        LEFT JOIN reservas_periodo r
+          ON r.fecha = c.fecha
+        GROUP BY c.fecha
+      ),
+
+      ranking AS (
+        SELECT
+          e.id_experiencia::text AS id_experiencia,
+          e.titulo,
+          e.activo,
+          p.nombre_comercial,
+
+          COUNT(r.id_reserva)::integer
+            AS reservas_totales,
+
+          COUNT(r.id_reserva) FILTER (
+            WHERE r.estado IN (
+              'confirmada', 'completada'
+            )
+          )::integer AS reservas_confirmadas,
+
+          COALESCE(
+            SUM(r.cantidad_personas) FILTER (
+              WHERE r.estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          )::bigint AS visitantes,
+
+          COALESCE(
+            SUM(r.monto_total) FILTER (
+              WHERE r.estado IN (
+                'confirmada', 'completada'
+              )
+            ), 0
+          ) AS importe_confirmado
+
+        FROM experiencias e
+
+        INNER JOIN prestadores p
+          ON p.id_prestador = e.id_prestador
+
+        LEFT JOIN reservas_periodo r
+          ON r.id_experiencia = e.id_experiencia
+
+        GROUP BY
+          e.id_experiencia,
+          e.titulo,
+          e.activo,
+          p.nombre_comercial
+
+        ORDER BY
+          reservas_totales DESC,
+          e.titulo,
+          e.id_experiencia
+
+        LIMIT 10
+      ),
+
+      ultimas_reservas AS (
+        SELECT
+          r.id_reserva::text AS id_reserva,
+          e.titulo AS experiencia,
+          p.nombre_comercial AS prestador,
+          r.cantidad_personas,
+          r.monto_total,
+          r.estado,
+          r.fecha_reserva,
+          d.fecha AS fecha_experiencia
+
+        FROM reservas r
+
+        INNER JOIN disponibilidad d
+          ON d.id_disponibilidad = r.id_disponibilidad
+
+        INNER JOIN experiencias e
+          ON e.id_experiencia = d.id_experiencia
+
+        INNER JOIN prestadores p
+          ON p.id_prestador = e.id_prestador
+
+        ORDER BY
+          r.fecha_reserva DESC,
+          r.id_reserva DESC
+
+        LIMIT 8
+      ),
+
+      solicitudes_recientes AS (
+        SELECT
+          id_prestador::text AS id_prestador,
+          nombre_comercial,
+          categoria,
+          estado,
+          fecha_registro
+
+        FROM prestadores
+        WHERE estado = 'pendiente'
+
+        ORDER BY
+          fecha_registro DESC,
+          id_prestador DESC
+
+        LIMIT 8
+      )
+
+      SELECT
+        (
+          to_jsonb(u) ||
+          to_jsonb(p) ||
+          to_jsonb(rt) ||
+          to_jsonb(pi) ||
+          to_jsonb(e) ||
+          to_jsonb(r) ||
+          to_jsonb(d) ||
+
+          jsonb_build_object(
+            'reservas_historicas',
+              (SELECT COUNT(*) FROM reservas),
+
+            'horarios_historicos',
+              (SELECT COUNT(*) FROM disponibilidad),
+
+            'ocupacion_porcentaje',
+              COALESCE(
+                ROUND(
+                  100.0 * d.cupos_comprometidos /
+                  NULLIF(d.capacidad_total, 0),
+                  2
+                ), 0
+              ),
+
+            'tasa_confirmacion',
+              COALESCE(
+                ROUND(
+                  100.0 * (
+                    r.reservas_confirmadas +
+                    r.reservas_completadas
+                  ) /
+                  NULLIF(r.total_reservas, 0),
+                  2
+                ), 0
+              ),
+
+            'tasa_cancelacion',
+              COALESCE(
+                ROUND(
+                  100.0 * r.reservas_canceladas /
+                  NULLIF(r.total_reservas, 0),
+                  2
+                ), 0
+              )
+          )
+        ) AS indicadores,
+
+        jsonb_build_array(
+          jsonb_build_object(
+            'rol', 'visitante',
+            'cantidad', u.usuarios_visitantes
+          ),
+          jsonb_build_object(
+            'rol', 'prestador',
+            'cantidad', u.usuarios_prestadores
+          ),
+          jsonb_build_object(
+            'rol', 'administrador',
+            'cantidad', u.usuarios_administradores
+          )
+        ) AS distribucion_usuarios,
+
+        jsonb_build_array(
+          jsonb_build_object(
+            'estado', 'pendiente',
+            'cantidad', p.prestadores_pendientes
+          ),
+          jsonb_build_object(
+            'estado', 'aprobado',
+            'cantidad', p.prestadores_aprobados
+          ),
+          jsonb_build_object(
+            'estado', 'rechazado',
+            'cantidad', p.prestadores_rechazados
+          ),
+          jsonb_build_object(
+            'estado', 'suspendido',
+            'cantidad', p.prestadores_suspendidos
+          )
+        ) AS distribucion_prestadores,
+
+        jsonb_build_array(
+          jsonb_build_object(
+            'estado', 'pendiente',
+            'cantidad', r.reservas_pendientes
+          ),
+          jsonb_build_object(
+            'estado', 'confirmada',
+            'cantidad', r.reservas_confirmadas
+          ),
+          jsonb_build_object(
+            'estado', 'completada',
+            'cantidad', r.reservas_completadas
+          ),
+          jsonb_build_object(
+            'estado', 'cancelada',
+            'cantidad', r.reservas_canceladas
+          ),
+          jsonb_build_object(
+            'estado', 'rechazada',
+            'cantidad', r.reservas_rechazadas
+          )
+        ) AS distribucion_reservas,
+
+        COALESCE(
+          (
+            SELECT jsonb_agg(
+              to_jsonb(ev) ORDER BY ev.fecha
+            )
+            FROM evolucion ev
+          ),
+          '[]'::jsonb
+        ) AS evolucion_reservas,
+
+        COALESCE(
+          (
+            SELECT jsonb_agg(
+              to_jsonb(ra)
+              ORDER BY
+                ra.reservas_totales DESC,
+                ra.titulo,
+                ra.id_experiencia
+            )
+            FROM ranking ra
+          ),
+          '[]'::jsonb
+        ) AS ranking_experiencias,
+
+        COALESCE(
+          (
+            SELECT jsonb_agg(
+              to_jsonb(ur)
+              ORDER BY
+                ur.fecha_reserva DESC,
+                ur.id_reserva::bigint DESC
+            )
+            FROM ultimas_reservas ur
+          ),
+          '[]'::jsonb
+        ) AS ultimas_reservas,
+
+        COALESCE(
+          (
+            SELECT jsonb_agg(
+              to_jsonb(sr)
+              ORDER BY
+                sr.fecha_registro DESC,
+                sr.id_prestador::bigint DESC
+            )
+            FROM solicitudes_recientes sr
+          ),
+          '[]'::jsonb
+        ) AS solicitudes_recientes
+
+      FROM resumen_usuarios u
+
+      CROSS JOIN resumen_prestadores p
+      CROSS JOIN resumen_rutas rt
+      CROSS JOIN resumen_puntos pi
+      CROSS JOIN resumen_experiencias e
+      CROSS JOIN resumen_reservas r
+      CROSS JOIN resumen_disponibilidad d
+      `,
+      [
+        periodo.fecha_desde,
+        periodo.fecha_hasta,
+      ],
+    );
+
+    return {
+      periodo,
+      ...resultado.rows[0],
+      fecha_generacion: new Date().toISOString(),
+    };
+  }
 }

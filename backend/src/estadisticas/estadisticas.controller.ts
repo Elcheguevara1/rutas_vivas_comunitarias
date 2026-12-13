@@ -47,4 +47,21 @@ export class EstadisticasController {
         dto,
       );
   }
+
+  @Get('admin')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('administrador')
+  obtenerEstadisticasAdmin(
+    @Req() request: AuthenticatedRequest,
+    @Query() dto: FiltroEstadisticasDto,
+  ) {
+    if (!request.usuario) {
+      throw new UnauthorizedException(
+        'Usuario no autenticado',
+      );
+    }
+
+    return this.estadisticasService
+      .obtenerEstadisticasAdmin(dto);
+  }
 }
