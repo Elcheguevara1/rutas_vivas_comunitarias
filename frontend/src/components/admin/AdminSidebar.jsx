@@ -1,4 +1,3 @@
-
 import { NavLink } from 'react-router-dom'
 
 import {
@@ -16,6 +15,8 @@ import {
   Globe,
 } from 'lucide-react'
 
+// CONFIGURACION DE MODULOS ADMINISTRATIVOS
+
 const modulos = [
   {
     nombre: 'Dashboard',
@@ -27,7 +28,7 @@ const modulos = [
     nombre: 'Usuarios',
     ruta: '/admin/usuarios',
     icono: Users,
-    disponible: false,
+    disponible: true,
   },
   {
     nombre: 'Prestadores',
@@ -36,13 +37,13 @@ const modulos = [
     disponible: true,
   },
   {
-    nombre: 'Rutas turisticas',
+    nombre: 'Rutas turísticas',
     ruta: '/admin/rutas',
     icono: Map,
     disponible: false,
   },
   {
-    nombre: 'Puntos de interes',
+    nombre: 'Puntos de interés',
     ruta: '/admin/puntos-interes',
     icono: MapPin,
     disponible: false,
@@ -67,6 +68,8 @@ const modulos = [
   },
 ]
 
+// COMPONENTE PRINCIPAL
+
 export default function AdminSidebar({
   abierto,
   onCerrar,
@@ -74,14 +77,19 @@ export default function AdminSidebar({
 }) {
   return (
     <>
+
+      {/* FONDO DEL MENU MOVIL */}
+
       {abierto && (
         <button
           type="button"
-          aria-label="Cerrar menu administrativo"
+          aria-label="Cerrar menú administrativo"
           onClick={onCerrar}
           className="fixed inset-0 z-40 bg-black/50 lg:hidden"
         />
       )}
+
+      {/* MENU LATERAL */}
 
       <aside
         className={`
@@ -98,15 +106,25 @@ export default function AdminSidebar({
           }
         `}
       >
-        <div className="border-b border-white/10 p-6">
-          <div className="flex items-center gap-3">
-            <Mountain
-              size={38}
-              className="shrink-0 text-[#E7B65D]"
-            />
 
-            <div className="flex-1">
-              <h1 className="font-bold leading-tight">
+        {/* IDENTIDAD DEL PROYECTO */}
+
+        <div className="border-b border-white/10 p-5">
+
+          <div className="flex items-center gap-3">
+
+            <div className="rounded-xl bg-white/10 p-3">
+
+              <Mountain
+                size={30}
+                className="text-[#E7B65D]"
+              />
+
+            </div>
+
+            <div className="min-w-0 flex-1">
+
+              <h1 className="text-base font-bold leading-tight">
                 Rutas Vivas
                 Comunitarias
               </h1>
@@ -114,95 +132,154 @@ export default function AdminSidebar({
               <p className="mt-1 text-xs text-[#E7B65D]">
                 Panel administrativo
               </p>
+
             </div>
 
             <button
               type="button"
-              aria-label="Cerrar menu"
               onClick={onCerrar}
-              className="lg:hidden"
+              aria-label="Cerrar menú"
+              className="rounded-lg p-2 text-white/70 hover:bg-white/10 lg:hidden"
             >
               <X size={22} />
             </button>
+
           </div>
+
         </div>
 
-        <nav
-          aria-label="Navegacion administrativa"
-          className="flex-1 space-y-2 overflow-y-auto p-4"
-        >
-          <p className="mb-4 px-3 text-xs font-bold tracking-wider text-[#E7B65D]">
-            MENU PRINCIPAL
+        {/* NAVEGACION ADMINISTRATIVA */}
+
+        <nav className="flex-1 overflow-y-auto p-4">
+
+          <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-white/40">
+            Administración
           </p>
 
-          {modulos.map((modulo) => {
-            const Icono = modulo.icono
+          <div className="space-y-2">
 
-            if (!modulo.disponible) {
+            {modulos.map((modulo) => {
+
+              const Icono = modulo.icono
+
+              if (!modulo.disponible) {
+                return (
+                  <div
+                    key={modulo.ruta}
+                    aria-disabled="true"
+                    className="flex cursor-not-allowed items-center gap-3 rounded-xl px-3 py-3 text-white/35"
+                  >
+
+                    <Icono
+                      size={21}
+                      className="shrink-0"
+                    />
+
+                    <span className="flex-1 text-sm font-medium">
+                      {modulo.nombre}
+                    </span>
+
+                    <span className="rounded-md bg-white/5 px-2 py-1 text-[10px]">
+                      Próximamente
+                    </span>
+
+                  </div>
+                )
+              }
+
               return (
-                <div
+                <NavLink
                   key={modulo.ruta}
-                  aria-disabled="true"
-                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-white/40"
+                  to={modulo.ruta}
+                  end={modulo.ruta === '/admin'}
+                  onClick={onCerrar}
+                  className={({ isActive }) => `
+                    flex items-center gap-3
+                    rounded-xl px-3 py-3
+                    text-sm font-medium
+                    transition-colors
+                    ${
+                      isActive
+                        ? 'bg-[#235743] text-white shadow-sm'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white'
+                    }
+                  `}
                 >
-                  <Icono size={20} />
 
-                  <span className="flex-1 text-sm">
-                    {modulo.nombre}
-                  </span>
+                  {({ isActive }) => (
+                    <>
 
-                  <span className="text-[10px]">
-                    Proximamente
-                  </span>
-                </div>
+                      <Icono
+                        size={21}
+                        className={`
+                          shrink-0
+                          ${
+                            isActive
+                              ? 'text-[#E7B65D]'
+                              : 'text-white/70'
+                          }
+                        `}
+                      />
+
+                      <span className="flex-1">
+                        {modulo.nombre}
+                      </span>
+
+                      {isActive && (
+                        <span className="h-2 w-2 rounded-full bg-[#E7B65D]" />
+                      )}
+
+                    </>
+                  )}
+
+                </NavLink>
               )
-            }
+            })}
 
-            return (
-              <NavLink
-                key={modulo.ruta}
-                to={modulo.ruta}
-                end={modulo.ruta === '/admin'}
-                onClick={onCerrar}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-4 py-3 text-sm transition-colors ${
-                    isActive
-                      ? 'bg-[#35654F] font-semibold text-[#E7B65D]'
-                      : 'text-white/80 hover:bg-white/10'
-                  }`
-                }
-              >
-                <Icono size={20} />
-                {modulo.nombre}
-              </NavLink>
-            )
-          })}
+          </div>
+
         </nav>
 
+        {/* OPCIONES INFERIORES */}
+
         <div className="space-y-2 border-t border-white/10 p-4">
+
           <NavLink
             to="/"
             onClick={onCerrar}
-            className="flex items-center gap-3 rounded-xl px-4 py-3 text-sm hover:bg-white/10"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
           >
-            <Globe size={20} />
-            Ver portal turistico
+
+            <Globe size={21} />
+
+            Ir al portal turístico
+
           </NavLink>
 
           <button
             type="button"
             onClick={onCerrarSesion}
-            className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-red-200 hover:bg-red-500/10"
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-medium text-red-300 transition-colors hover:bg-red-500/10 hover:text-red-200"
           >
-            <LogOut size={20} />
-            Cerrar sesion
+
+            <LogOut size={21} />
+
+            Cerrar sesión
+
           </button>
+
         </div>
 
+        {/* PIE DEL MENU */}
+
         <div className="border-t border-white/10 p-4 text-center text-xs text-white/50">
+
           Rutas Vivas Comunitarias 2026
+
         </div>
+
       </aside>
+
     </>
   )
 }

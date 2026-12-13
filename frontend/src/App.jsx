@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from 'react'
 
 import {
@@ -10,7 +9,6 @@ import {
 
 import AuthProvider from './context/AuthProvider'
 import useAuth from './hooks/useAuth'
-
 import ProtectedRoute from './routes/ProtectedRoute'
 import PublicRoute from './routes/PublicRoute'
 
@@ -102,6 +100,10 @@ const GestionPrestadoresPage = lazy(
   () => import('./pages/admin/GestionPrestadoresPage')
 )
 
+const GestionUsuariosPage = lazy(
+  () => import('./pages/admin/GestionUsuariosPage')
+)
+
 // REDIRECCION SEGUN EL ROL
 
 function RedireccionPanel() {
@@ -188,6 +190,8 @@ export default function App() {
                 </PublicRoute>
               }
             />
+
+            {/* REDIRECCION DEL PANEL */}
 
             <Route
               path="/mi-panel"
@@ -288,7 +292,7 @@ export default function App() {
               }
             />
 
-                        <Route
+            <Route
               path="/prestador/estadisticas"
               element={
                 <ProtectedRoute roles={['prestador']}>
@@ -309,6 +313,15 @@ export default function App() {
             />
 
             <Route
+              path="/admin/usuarios"
+              element={
+                <ProtectedRoute roles={['administrador']}>
+                  <GestionUsuariosPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/admin/prestadores"
               element={
                 <ProtectedRoute roles={['administrador']}>
@@ -317,7 +330,7 @@ export default function App() {
               }
             />
 
-            {/* RUTA COMODIN */}
+            {/* RUTA NO ENCONTRADA */}
 
             <Route
               path="*"
