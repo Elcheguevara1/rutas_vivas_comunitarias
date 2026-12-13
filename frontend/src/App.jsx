@@ -80,6 +80,10 @@ const GestionDisponibilidadPage = lazy(
   () => import('./pages/prestador/GestionDisponibilidadPage')
 )
 
+const ReservasRecibidasPage = lazy(
+  () => import('./pages/prestador/ReservasRecibidasPage')
+)
+
 // MODULO DEL ADMINISTRADOR
 
 const AdminDashboard = lazy(
@@ -90,7 +94,7 @@ const GestionPrestadoresPage = lazy(
   () => import('./pages/admin/GestionPrestadoresPage')
 )
 
-// REDIRECCION SEGUN EL ROL DEL USUARIO
+// REDIRECCION SEGUN EL ROL
 
 function RedireccionPanel() {
   const { autenticado, rol } = useAuth()
@@ -182,7 +186,7 @@ export default function App() {
               element={<RedireccionPanel />}
             />
 
-            {/* RUTAS PROTEGIDAS DEL TURISTA */}
+            {/* RUTAS DEL TURISTA */}
 
             <Route
               path="/turista"
@@ -211,7 +215,7 @@ export default function App() {
               }
             />
 
-            {/* RUTAS PROTEGIDAS DEL PRESTADOR */}
+            {/* RUTAS DEL PRESTADOR */}
 
             <Route
               path="/prestador"
@@ -258,7 +262,16 @@ export default function App() {
               }
             />
 
-            {/* RUTAS PROTEGIDAS DEL ADMINISTRADOR */}
+            <Route
+              path="/prestador/reservas"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <ReservasRecibidasPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* RUTAS DEL ADMINISTRADOR */}
 
             <Route
               path="/admin"

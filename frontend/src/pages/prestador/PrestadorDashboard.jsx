@@ -14,7 +14,8 @@ const modulos = [
   },
   {
     titulo: 'Reservas recibidas',
-    descripcion: 'Confirma o rechaza solicitudes de reserva.',
+    descripcion: 'Consulta, confirma, rechaza y completa las reservas.',
+    ruta: '/prestador/reservas',
   },
   {
     titulo: 'Mi emprendimiento',
