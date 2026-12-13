@@ -23,6 +23,7 @@ const modulos = [
   {
     titulo: 'Convertirme en prestador',
     descripcion: 'Registra tu emprendimiento turistico.',
+    ruta: '/turista/solicitud-prestador',
   },
 ]
 

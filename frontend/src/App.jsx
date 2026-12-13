@@ -47,12 +47,20 @@ const MisReservasPage = lazy(
   () => import('./pages/turista/MisReservasPage')
 )
 
+const SolicitudPrestadorPage = lazy(
+  () => import('./pages/turista/SolicitudPrestadorPage')
+)
+
 const PrestadorDashboard = lazy(
   () => import('./pages/prestador/PrestadorDashboard')
 )
 
 const AdminDashboard = lazy(
   () => import('./pages/admin/AdminDashboard')
+)
+
+const GestionPrestadoresPage = lazy(
+  () => import('./pages/admin/GestionPrestadoresPage')
 )
 
 function RedireccionPanel() {
@@ -91,7 +99,10 @@ export default function App() {
 
           <Routes>
 
-            <Route path="/" element={<InicioPage />} />
+            <Route
+              path="/"
+              element={<InicioPage />}
+            />
 
             <Route
               path="/rutas/:id"
@@ -155,6 +166,15 @@ export default function App() {
             />
 
             <Route
+              path="/turista/solicitud-prestador"
+              element={
+                <ProtectedRoute roles={['visitante']}>
+                  <SolicitudPrestadorPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="/prestador"
               element={
                 <ProtectedRoute roles={['prestador']}>
@@ -173,6 +193,15 @@ export default function App() {
             />
 
             <Route
+              path="/admin/prestadores"
+              element={
+                <ProtectedRoute roles={['administrador']}>
+                  <GestionPrestadoresPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
               path="*"
               element={<Navigate to="/" replace />}
             />
@@ -186,3 +215,4 @@ export default function App() {
     </BrowserRouter>
   )
 }
+

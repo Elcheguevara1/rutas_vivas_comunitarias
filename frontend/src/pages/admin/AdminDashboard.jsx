@@ -2,28 +2,29 @@ import PanelUsuario from '../../components/dashboard/PanelUsuario'
 
 const modulos = [
   {
-    titulo: 'Usuarios',
-    descripcion: 'Supervisa los usuarios de la plataforma.',
+    titulo: 'Gestion de usuarios',
+    descripcion: 'Administra los usuarios registrados y sus roles.',
   },
   {
-    titulo: 'Prestadores',
-    descripcion: 'Evalua y valida los emprendimientos registrados.',
+    titulo: 'Gestion de prestadores',
+    descripcion: 'Evalua, aprueba, rechaza y suspende emprendimientos turisticos.',
+    ruta: '/admin/prestadores',
   },
   {
     titulo: 'Rutas turisticas',
-    descripcion: 'Administra los destinos y puntos de interes.',
+    descripcion: 'Administra las rutas y los puntos de interes.',
   },
   {
-    titulo: 'Experiencias',
-    descripcion: 'Supervisa la oferta de servicios turisticos.',
+    titulo: 'Experiencias turisticas',
+    descripcion: 'Supervisa las experiencias de los prestadores.',
   },
   {
-    titulo: 'Reservas',
-    descripcion: 'Consulta las reservas de la plataforma.',
+    titulo: 'Gestion de reservas',
+    descripcion: 'Consulta las reservas realizadas en la plataforma.',
   },
   {
-    titulo: 'Reportes e indicadores',
-    descripcion: 'Visualiza estadisticas de gestion.',
+    titulo: 'Reportes y estadisticas',
+    descripcion: 'Consulta los indicadores generales del sistema.',
   },
 ]
 
@@ -31,7 +32,7 @@ export default function AdminDashboard() {
   return (
     <PanelUsuario
       titulo="Panel administrativo"
-      descripcion="Supervisa la plataforma Rutas Vivas Comunitarias."
+      descripcion="Administra y supervisa Rutas Vivas Comunitarias."
       modulos={modulos}
     />
   )

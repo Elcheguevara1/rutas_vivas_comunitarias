@@ -1,0 +1,144 @@
+ .gitignore                                         |   83 [32m+[m
+ README.md                                          |  219 [32m+[m
+ backend/.env.example                               |   15 [32m+[m
+ backend/.gitattributes                             |    1 [32m+[m
+ backend/.gitignore                                 |   39 [32m+[m
+ backend/.oxlintrc.json                             |   10 [32m+[m
+ backend/.prettierrc                                |    4 [32m+[m
+ backend/AGENTS.md                                  |   39 [32m+[m
+ backend/README.md                                  |  132 [32m+[m
+ backend/jest.config.ts                             |   30 [32m+[m
+ backend/nest-cli.json                              |    8 [32m+[m
+ backend/package-lock.json                          | 9222 [32m++++++++++++++++++++[m
+ backend/package.json                               |   58 [32m+[m
+ backend/scripts/activar-admin.cjs                  |   81 [32m+[m
+ backend/scripts/prueba-cancelacion-concurrente.cjs |  160 [32m+[m
+ backend/scripts/prueba-capacidad-reserva.cjs       |  165 [32m+[m
+ backend/scripts/prueba-concurrencia.cjs            |  139 [32m+[m
+ backend/scripts/prueba-horario-reserva.cjs         |  175 [32m+[m
+ backend/src/app.controller.spec.ts                 |   22 [32m+[m
+ backend/src/app.controller.ts                      |   12 [32m+[m
+ backend/src/app.module.ts                          |   39 [32m+[m
+ backend/src/app.service.ts                         |    8 [32m+[m
+ backend/src/auth/auth.controller.ts                |   87 [32m+[m
+ backend/src/auth/auth.module.ts                    |  104 [32m+[m
+ backend/src/auth/auth.service.ts                   |  105 [32m+[m
+ backend/src/auth/decorators/roles.decorator.ts     |   10 [32m+[m
+ backend/src/auth/dto/login.dto.ts                  |   23 [32m+[m
+ backend/src/auth/dto/register.dto.ts               |   49 [32m+[m
+ backend/src/auth/guards/jwt-auth.guard.ts          |   92 [32m+[m
+ backend/src/auth/guards/roles.guard.ts             |   68 [32m+[m
+ backend/src/database/database.module.ts            |   12 [32m+[m
+ backend/src/database/database.service.ts           |  150 [32m+[m
+ .../disponibilidad/disponibilidad.controller.ts    |  107 [32m+[m
+ .../src/disponibilidad/disponibilidad.module.ts    |   27 [32m+[m
+ .../src/disponibilidad/disponibilidad.service.ts   |  552 [32m++[m
+ .../dto/actualizar-disponibilidad.dto.ts           |   41 [32m+[m
+ .../dto/buscar-disponibilidad.dto.ts               |   53 [32m+[m
+ .../disponibilidad/dto/crear-disponibilidad.dto.ts |   36 [32m+[m
+ .../dto/estado-disponibilidad.dto.ts               |    7 [32m+[m
+ .../experiencias/dto/actualizar-experiencia.dto.ts |   64 [32m+[m
+ .../experiencias/dto/buscar-experiencias.dto.ts    |   63 [32m+[m
+ .../src/experiencias/dto/crear-experiencia.dto.ts  |   60 [32m+[m
+ .../src/experiencias/dto/estado-experiencia.dto.ts |    7 [32m+[m
+ .../src/experiencias/experiencias.controller.ts    |  126 [32m+[m
+ backend/src/experiencias/experiencias.module.ts    |   27 [32m+[m
+ backend/src/experiencias/experiencias.service.ts   |  432 [32m+[m
+ backend/src/health/health.controller.ts            |   14 [32m+[m
+ backend/src/health/health.module.ts                |   12 [32m+[m
+ backend/src/health/health.service.ts               |   34 [32m+[m
+ backend/src/main.ts                                |   37 [32m+[m
+ .../src/prestadores/dto/actualizar-estado.dto.ts   |   17 [32m+[m
+ .../src/prestadores/dto/buscar-prestadores.dto.ts  |   35 [32m+[m
+ backend/src/prestadores/dto/crear-prestador.dto.ts |   74 [32m+[m
+ .../prestadores/dto/prestadores-cercanos.dto.ts    |   40 [32m+[m
+ backend/src/prestadores/prestadores.controller.ts  |   92 [32m+[m
+ backend/src/prestadores/prestadores.module.ts      |   26 [32m+[m
+ backend/src/prestadores/prestadores.service.ts     |  382 [32m+[m
+ .../reservas/dto/actualizar-estado-reserva.dto.ts  |   20 [32m+[m
+ backend/src/reservas/dto/buscar-reservas.dto.ts    |   82 [32m+[m
+ backend/src/reservas/dto/crear-reserva.dto.ts      |   34 [32m+[m
+ backend/src/reservas/reservas.controller.ts        |  172 [32m+[m
+ backend/src/reservas/reservas.module.ts            |   29 [32m+[m
+ backend/src/reservas/reservas.service.ts           |  791 [32m++[m
+ backend/src/rutas/rutas.controller.ts              |   29 [32m+[m
+ backend/src/rutas/rutas.module.ts                  |   12 [32m+[m
+ backend/src/rutas/rutas.service.ts                 |  118 [32m+[m
+ backend/src/usuarios/usuarios.module.ts            |   11 [32m+[m
+ backend/src/usuarios/usuarios.service.ts           |  153 [32m+[m
+ backend/test/app.e2e-spec.ts                       |   29 [32m+[m
+ backend/test/jest-e2e.json                         |    9 [32m+[m
+ backend/tsconfig.build.json                        |    8 [32m+[m
+ backend/tsconfig.json                              |   23 [32m+[m
+ database/01_schema.sql                             |  312 [32m+[m
+ database/02_seed.sql                               |  431 [32m+[m
+ database/03_queries.sql                            |  388 [32m+[m
+ frontend/.gitignore                                |   24 [32m+[m
+ frontend/README.md                                 |   16 [32m+[m
+ frontend/eslint.config.js                          |   21 [32m+[m
+ frontend/index.html                                |   30 [32m+[m
+ frontend/package-lock.json                         | 4417 [32m++++++++++[m
+ frontend/package.json                              |   39 [32m+[m
+ frontend/public/favicon.svg                        |    1 [32m+[m
+ frontend/public/icons.svg                          |   24 [32m+[m
+ frontend/public/images/branding/hero-ayacucho.jpg  |  Bin [31m0[m -> [32m73090[m bytes
+ frontend/public/images/branding/placeholder.svg    |   11 [32m+[m
+ .../public/images/experiencias/experiencia-1.jpg   |  Bin [31m0[m -> [32m556353[m bytes
+ .../public/images/experiencias/experiencia-10.jpg  |  Bin [31m0[m -> [32m289900[m bytes
+ .../public/images/experiencias/experiencia-11.jpg  |  Bin [31m0[m -> [32m148395[m bytes
+ .../public/images/experiencias/experiencia-2.jpg   |  Bin [31m0[m -> [32m103010[m bytes
+ .../public/images/experiencias/experiencia-3.jpg   |  Bin [31m0[m -> [32m646829[m bytes
+ .../public/images/experiencias/experiencia-4.jpg   |  Bin [31m0[m -> [32m63065[m bytes
+ .../public/images/experiencias/experiencia-5.jpg   |  Bin [31m0[m -> [32m235789[m bytes
+ .../public/images/experiencias/experiencia-6.jpg   |  Bin [31m0[m -> [32m61056[m bytes
+ .../public/images/experiencias/experiencia-7.jpg   |  Bin [31m0[m -> [32m62486[m bytes
+ .../public/images/experiencias/experiencia-8.jpg   |  Bin [31m0[m -> [32m118758[m bytes
+ .../public/images/experiencias/experiencia-9.jpg   |  Bin [31m0[m -> [32m156789[m bytes
+ frontend/public/images/rutas/huamanga.jpg          |  Bin [31m0[m -> [32m107787[m bytes
+ frontend/public/images/rutas/millpu.jpg            |  Bin [31m0[m -> [32m230552[m bytes
+ frontend/public/images/rutas/pampa-ayacucho.jpg    |  Bin [31m0[m -> [32m226853[m bytes
+ frontend/public/images/rutas/santa-ana.jpg         |  Bin [31m0[m -> [32m148395[m bytes
+ frontend/public/images/rutas/wari-quinua.jpg       |  Bin [31m0[m -> [32m83935[m bytes
+ frontend/src/App.css                               |  184 [32m+[m
+ frontend/src/App.jsx                               |  188 [32m+[m
+ frontend/src/assets/hero.png                       |  Bin [31m0[m -> [32m13057[m bytes
+ frontend/src/assets/react.svg                      |    1 [32m+[m
+ frontend/src/assets/vite.svg                       |    1 [32m+[m
+ frontend/src/components/dashboard/PanelUsuario.jsx |  157 [32m+[m
+ frontend/src/components/maps/MapaRuta.jsx          |  353 [32m+[m
+ frontend/src/components/navigation/Footer.jsx      |   64 [32m+[m
+ frontend/src/components/navigation/Navbar.jsx      |  417 [32m+[m
+ .../src/components/turismo/ExperienciaCard.jsx     |   87 [32m+[m
+ .../src/components/turismo/FormularioReserva.jsx   |  363 [32m+[m
+ frontend/src/components/turismo/ReservaCard.jsx    |  122 [32m+[m
+ frontend/src/components/turismo/RutaCard.jsx       |   74 [32m+[m
+ frontend/src/config/imagenes.js                    |   13 [32m+[m
+ frontend/src/context/AuthContext.js                |    3 [32m+[m
+ frontend/src/context/AuthProvider.jsx              |  167 [32m+[m
+ frontend/src/hooks/useAuth.js                      |   14 [32m+[m
+ frontend/src/index.css                             |   75 [32m+[m
+ frontend/src/main.jsx                              |   12 [32m+[m
+ frontend/src/pages/admin/AdminDashboard.jsx        |   38 [32m+[m
+ frontend/src/pages/auth/LoginPage.jsx              |  257 [32m+[m
+ frontend/src/pages/auth/RegistroPage.jsx           |  355 [32m+[m
+ .../src/pages/prestador/PrestadorDashboard.jsx     |   34 [32m+[m
+ .../src/pages/public/ExperienciaDetallePage.jsx    |  251 [32m+[m
+ frontend/src/pages/public/ExperienciasPage.jsx     |  214 [32m+[m
+ frontend/src/pages/public/InicioPage.jsx           |  412 [32m+[m
+ frontend/src/pages/public/RutaDetallePage.jsx      |  406 [32m+[m
+ frontend/src/pages/system/DiagnosticoPage.jsx      |  295 [32m+[m
+ frontend/src/pages/turista/MisReservasPage.jsx     |  252 [32m+[m
+ frontend/src/pages/turista/TuristaDashboard.jsx    |   37 [32m+[m
+ frontend/src/routes/ProtectedRoute.jsx             |   30 [32m+[m
+ frontend/src/routes/PublicRoute.jsx                |   12 [32m+[m
+ frontend/src/services/api.js                       |   14 [32m+[m
+ frontend/src/services/auth.service.js              |   47 [32m+[m
+ frontend/src/services/disponibilidad.service.js    |    3 [32m+[m
+ frontend/src/services/experiencias.service.js      |   23 [32m+[m
+ frontend/src/services/health.service.js            |    8 [32m+[m
+ frontend/src/services/prestadores.service.js       |   18 [32m+[m
+ frontend/src/services/reservas.service.js          |   46 [32m+[m
+ frontend/src/services/rutas.service.js             |   21 [32m+[m
+ frontend/src/utils/formatos.js                     |   40 [32m+[m
+ frontend/vite.config.js                            |   28 [32m+[m
+ 143 files changed, 26096 insertions(+)
