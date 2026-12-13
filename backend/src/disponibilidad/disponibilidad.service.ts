@@ -196,6 +196,132 @@ export class DisponibilidadService {
     };
   }
 
+  // Consultar todos los horarios de una experiencia propia.
+  async findAllGestion(
+    idExperiencia: string,
+    idUsuario: string,
+  ) {
+    this.validarId(idExperiencia);
+    this.validarId(idUsuario);
+
+    const experiencia = await this.databaseService.query(
+      `
+      SELECT
+        e.id_experiencia,
+        e.titulo,
+        e.precio,
+        e.duracion_minutos,
+        e.activo,
+        p.nombre_comercial
+      FROM experiencias e
+      INNER JOIN prestadores p
+        ON e.id_prestador = p.id_prestador
+      INNER JOIN usuarios u
+        ON p.id_usuario = u.id_usuario
+      WHERE e.id_experiencia = $1
+        AND p.id_usuario = $2
+        AND p.estado = 'aprobado'
+        AND u.activo = TRUE
+        AND u.rol = 'prestador'
+      `,
+      [idExperiencia, idUsuario],
+    );
+
+    if (experiencia.rows.length === 0) {
+      throw new NotFoundException(
+        'Experiencia propia no encontrada',
+      );
+    }
+
+    const resultado = await this.databaseService.query(
+      `
+      SELECT
+        d.id_disponibilidad,
+        d.id_experiencia,
+        TO_CHAR(d.fecha, 'YYYY-MM-DD') AS fecha,
+        TO_CHAR(d.hora_inicio, 'HH24:MI') AS hora_inicio,
+        TO_CHAR(d.hora_fin, 'HH24:MI') AS hora_fin,
+        d.cupos_totales,
+        d.cupos_disponibles,
+        d.cupos_totales - d.cupos_disponibles
+          AS cupos_comprometidos,
+        d.activo,
+        e.activo AS experiencia_activa,
+        EXISTS (
+          SELECT 1
+          FROM reservas r
+          WHERE r.id_disponibilidad = d.id_disponibilidad
+        ) AS tiene_reservas,
+        (
+          (d.fecha + d.hora_inicio) <=
+          (CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima')
+        ) AS vencido,
+        (
+          d.activo = TRUE
+          AND e.activo = TRUE
+          AND d.cupos_disponibles > 0
+          AND (d.fecha + d.hora_inicio) >
+            (CURRENT_TIMESTAMP AT TIME ZONE 'America/Lima')
+        ) AS reservable
+      FROM disponibilidad d
+      INNER JOIN experiencias e
+        ON d.id_experiencia = e.id_experiencia
+      INNER JOIN prestadores p
+        ON e.id_prestador = p.id_prestador
+      INNER JOIN usuarios u
+        ON p.id_usuario = u.id_usuario
+      WHERE d.id_experiencia = $1
+        AND p.id_usuario = $2
+        AND p.estado = 'aprobado'
+        AND u.activo = TRUE
+        AND u.rol = 'prestador'
+      ORDER BY d.fecha, d.hora_inicio
+      `,
+      [idExperiencia, idUsuario],
+    );
+
+    const horarios = resultado.rows;
+
+    return {
+      experiencia: experiencia.rows[0],
+      zona_horaria: 'America/Lima',
+      total: horarios.length,
+      indicadores: {
+        horarios_totales: horarios.length,
+        horarios_activos: horarios.filter(
+          (h) => h.activo,
+        ).length,
+        horarios_inactivos: horarios.filter(
+          (h) => !h.activo,
+        ).length,
+        horarios_vencidos: horarios.filter(
+          (h) => h.vencido,
+        ).length,
+        horarios_reservables: horarios.filter(
+          (h) => h.reservable,
+        ).length,
+        capacidad_total: horarios.reduce(
+          (total, h) => total + Number(h.cupos_totales),
+          0,
+        ),
+        cupos_disponibles: horarios.reduce(
+          (total, h) => total + Number(h.cupos_disponibles),
+          0,
+        ),
+        cupos_comprometidos: horarios.reduce(
+          (total, h) => total + Number(h.cupos_comprometidos),
+          0,
+        ),
+        cupos_reservables: horarios.reduce(
+          (total, h) =>
+            total + (h.reservable ? Number(h.cupos_disponibles) : 0),
+          0,
+        ),
+      },
+      disponibilidad: horarios,
+    };
+  }
+
   // Registrar disponibilidad de una experiencia propia.
   async create(
     idExperiencia: string,
@@ -549,4 +675,5 @@ export class DisponibilidadService {
     };
   }
 }
+
 

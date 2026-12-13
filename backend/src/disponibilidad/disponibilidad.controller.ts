@@ -56,7 +56,20 @@ export class DisponibilidadController {
       dto,
     );
   }
-
+    // Consultar disponibilidad privada del prestador.
+  @Get('experiencias/:id/disponibilidad/gestion')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('prestador')
+  findAllGestion(
+    @Param('id') id: string,
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.disponibilidadService.findAllGestion(
+      id,
+      this.obtenerIdUsuario(request),
+    );
+  }
+  
   // Registrar disponibilidad propia.
   @Post('experiencias/:id/disponibilidad')
   @UseGuards(JwtAuthGuard, RolesGuard)
