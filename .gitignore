@@ -1,0 +1,83 @@
+# ==========================================
+# RUTAS VIVAS COMUNITARIAS
+# Configuracion general de Git
+# ==========================================
+
+# Variables de entorno y credenciales
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+
+# Archivos compilados
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# Respaldos de base de datos
+database/backups/
+*.backup
+*.dump
+*.sql.gz
+
+# Copias de seguridad temporales
+*.bak
+*.bak.*
+*.backup.*
+*.tmp
+*.temp
+*.old
+.tmp/
+.temp/
+
+# Certificados y claves privadas
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+
+# Registros del sistema
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Pruebas y cobertura
+coverage/
+.nyc_output/
+
+# Configuraciones locales
+*.local
+.vscode/
+.idea/
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Archivos comprimidos
+*.zip
+*.rar
+*.7z
+
+# Archivos temporales de Office
+~$*
+
+# Evidencias pendientes de revision
+evidencias/
+
+evidencias/

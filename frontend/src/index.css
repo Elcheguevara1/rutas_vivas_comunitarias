@@ -1,0 +1,75 @@
+
+@import "tailwindcss";
+
+@theme {
+  --color-rutas-verde: #235743;
+  --color-rutas-verde-oscuro: #183D2F;
+  --color-rutas-terracota: #B87545;
+  --color-rutas-dorado: #E7B65D;
+  --color-rutas-crema: #F7F4EB;
+  --color-rutas-texto: #26352D;
+
+  --font-sans: "Roboto", Arial, sans-serif;
+}
+
+:root {
+  font-family: "Roboto", Arial, sans-serif;
+  color: #26352D;
+  background-color: #F7F4EB;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img {
+  max-width: 100%;
+}
+
+::selection {
+  background-color: #E7B65D;
+  color: #235743;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F7F4EB;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #235743;
+  border-radius: 10px;
+}

@@ -1,0 +1,188 @@
+import { lazy, Suspense } from 'react'
+
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from 'react-router-dom'
+
+import AuthProvider from './context/AuthProvider'
+import useAuth from './hooks/useAuth'
+
+import ProtectedRoute from './routes/ProtectedRoute'
+import PublicRoute from './routes/PublicRoute'
+
+import InicioPage from './pages/public/InicioPage'
+
+const RutaDetallePage = lazy(
+  () => import('./pages/public/RutaDetallePage')
+)
+
+const DiagnosticoPage = lazy(
+  () => import('./pages/system/DiagnosticoPage')
+)
+
+const ExperienciasPage = lazy(
+  () => import('./pages/public/ExperienciasPage')
+)
+
+const ExperienciaDetallePage = lazy(
+  () => import('./pages/public/ExperienciaDetallePage')
+)
+
+const LoginPage = lazy(
+  () => import('./pages/auth/LoginPage')
+)
+
+const RegistroPage = lazy(
+  () => import('./pages/auth/RegistroPage')
+)
+
+const TuristaDashboard = lazy(
+  () => import('./pages/turista/TuristaDashboard')
+)
+
+const MisReservasPage = lazy(
+  () => import('./pages/turista/MisReservasPage')
+)
+
+const PrestadorDashboard = lazy(
+  () => import('./pages/prestador/PrestadorDashboard')
+)
+
+const AdminDashboard = lazy(
+  () => import('./pages/admin/AdminDashboard')
+)
+
+function RedireccionPanel() {
+  const { autenticado, rol } = useAuth()
+
+  if (!autenticado) {
+    return <Navigate to="/login" replace />
+  }
+
+  const destinos = {
+    visitante: '/turista',
+    prestador: '/prestador',
+    administrador: '/admin',
+  }
+
+  return (
+    <Navigate to={destinos[rol] || '/'} replace />
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+
+      <AuthProvider>
+
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-rutas-crema">
+              <p className="font-semibold text-rutas-verde">
+                Cargando Rutas Vivas Comunitarias...
+              </p>
+            </div>
+          }
+        >
+
+          <Routes>
+
+            <Route path="/" element={<InicioPage />} />
+
+            <Route
+              path="/rutas/:id"
+              element={<RutaDetallePage />}
+            />
+
+            <Route
+              path="/experiencias"
+              element={<ExperienciasPage />}
+            />
+
+            <Route
+              path="/experiencias/:id"
+              element={<ExperienciaDetallePage />}
+            />
+
+            <Route
+              path="/diagnostico"
+              element={<DiagnosticoPage />}
+            />
+
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <LoginPage />
+                </PublicRoute>
+              }
+            />
+
+            <Route
+              path="/registro"
+              element={
+                <PublicRoute>
+                  <RegistroPage />
+                </PublicRoute>
+              }
+            />
+
+            <Route
+              path="/mi-panel"
+              element={<RedireccionPanel />}
+            />
+
+            <Route
+              path="/turista"
+              element={
+                <ProtectedRoute roles={['visitante']}>
+                  <TuristaDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/turista/reservas"
+              element={
+                <ProtectedRoute roles={['visitante']}>
+                  <MisReservasPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/prestador"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <PrestadorDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute roles={['administrador']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="*"
+              element={<Navigate to="/" replace />}
+            />
+
+          </Routes>
+
+        </Suspense>
+
+      </AuthProvider>
+
+    </BrowserRouter>
+  )
+}
