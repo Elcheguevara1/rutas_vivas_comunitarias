@@ -1,4 +1,3 @@
-
 import PanelUsuario from '../../components/dashboard/PanelUsuario'
 
 const modulos = [
@@ -29,7 +28,8 @@ const modulos = [
   {
     titulo: 'Estadísticas',
     descripcion:
-      'Consulta el rendimiento de tus experiencias.',
+      'Consulta indicadores, reservas, ocupación y rendimiento de tus experiencias.',
+    ruta: '/prestador/estadisticas',
   },
 ]
 
