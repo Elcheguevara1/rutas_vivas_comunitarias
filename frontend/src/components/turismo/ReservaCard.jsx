@@ -40,7 +40,7 @@ export default function ReservaCard({
   }, [])
 
   const fechaInicio = new Date(
-    `${reserva.fecha}T${reserva.hora_inicio.slice(0, 5)}:00-05:00`
+    `${String(reserva.fecha_experiencia ?? "").trim().slice(0, 10)}T${String(reserva.hora_inicio ?? "").trim().slice(0, 5)}:00-05:00`
   )
 
   const puedeCancelar =
@@ -77,7 +77,7 @@ export default function ReservaCard({
 
         <p className="flex items-center gap-2">
           <CalendarDays size={18} />
-          {formatearFecha(reserva.fecha)}
+          {formatearFecha(reserva.fecha_experiencia)}
         </p>
 
         <p className="flex items-center gap-2">
@@ -120,3 +120,5 @@ export default function ReservaCard({
     </article>
   )
 }
+
+
