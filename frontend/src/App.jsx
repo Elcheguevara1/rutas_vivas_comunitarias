@@ -1,3 +1,4 @@
+
 import { lazy, Suspense } from 'react'
 
 import {
@@ -15,6 +16,8 @@ import PublicRoute from './routes/PublicRoute'
 
 import InicioPage from './pages/public/InicioPage'
 
+// PAGINAS PUBLICAS
+
 const RutaDetallePage = lazy(
   () => import('./pages/public/RutaDetallePage')
 )
@@ -31,6 +34,8 @@ const ExperienciaDetallePage = lazy(
   () => import('./pages/public/ExperienciaDetallePage')
 )
 
+// AUTENTICACION
+
 const LoginPage = lazy(
   () => import('./pages/auth/LoginPage')
 )
@@ -38,6 +43,8 @@ const LoginPage = lazy(
 const RegistroPage = lazy(
   () => import('./pages/auth/RegistroPage')
 )
+
+// MODULO DEL TURISTA
 
 const TuristaDashboard = lazy(
   () => import('./pages/turista/TuristaDashboard')
@@ -51,16 +58,10 @@ const SolicitudPrestadorPage = lazy(
   () => import('./pages/turista/SolicitudPrestadorPage')
 )
 
+// MODULO DEL PRESTADOR
+
 const PrestadorDashboard = lazy(
   () => import('./pages/prestador/PrestadorDashboard')
-)
-
-const AdminDashboard = lazy(
-  () => import('./pages/admin/AdminDashboard')
-)
-
-const GestionPrestadoresPage = lazy(
-  () => import('./pages/admin/GestionPrestadoresPage')
 )
 
 const MisExperienciasPage = lazy(
@@ -74,6 +75,22 @@ const CrearExperienciaPage = lazy(
 const EditarExperienciaPage = lazy(
   () => import('./pages/prestador/EditarExperienciaPage')
 )
+
+const GestionDisponibilidadPage = lazy(
+  () => import('./pages/prestador/GestionDisponibilidadPage')
+)
+
+// MODULO DEL ADMINISTRADOR
+
+const AdminDashboard = lazy(
+  () => import('./pages/admin/AdminDashboard')
+)
+
+const GestionPrestadoresPage = lazy(
+  () => import('./pages/admin/GestionPrestadoresPage')
+)
+
+// REDIRECCION SEGUN EL ROL DEL USUARIO
 
 function RedireccionPanel() {
   const { autenticado, rol } = useAuth()
@@ -93,6 +110,8 @@ function RedireccionPanel() {
   )
 }
 
+// COMPONENTE PRINCIPAL
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -110,6 +129,8 @@ export default function App() {
         >
 
           <Routes>
+
+            {/* RUTAS PUBLICAS */}
 
             <Route
               path="/"
@@ -136,6 +157,8 @@ export default function App() {
               element={<DiagnosticoPage />}
             />
 
+            {/* AUTENTICACION */}
+
             <Route
               path="/login"
               element={
@@ -158,6 +181,8 @@ export default function App() {
               path="/mi-panel"
               element={<RedireccionPanel />}
             />
+
+            {/* RUTAS PROTEGIDAS DEL TURISTA */}
 
             <Route
               path="/turista"
@@ -186,29 +211,13 @@ export default function App() {
               }
             />
 
+            {/* RUTAS PROTEGIDAS DEL PRESTADOR */}
+
             <Route
               path="/prestador"
               element={
                 <ProtectedRoute roles={['prestador']}>
                   <PrestadorDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin"
-              element={
-                <ProtectedRoute roles={['administrador']}>
-                  <AdminDashboard />
-                </ProtectedRoute>
-              }
-            />
-
-            <Route
-              path="/admin/prestadores"
-              element={
-                <ProtectedRoute roles={['administrador']}>
-                  <GestionPrestadoresPage />
                 </ProtectedRoute>
               }
             />
@@ -241,6 +250,37 @@ export default function App() {
             />
 
             <Route
+              path="/prestador/disponibilidad"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <GestionDisponibilidadPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* RUTAS PROTEGIDAS DEL ADMINISTRADOR */}
+
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute roles={['administrador']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/admin/prestadores"
+              element={
+                <ProtectedRoute roles={['administrador']}>
+                  <GestionPrestadoresPage />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* RUTA COMODIN */}
+
+            <Route
               path="*"
               element={<Navigate to="/" replace />}
             />
@@ -254,5 +294,3 @@ export default function App() {
     </BrowserRouter>
   )
 }
-
-

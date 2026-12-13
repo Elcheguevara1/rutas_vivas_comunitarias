@@ -1,14 +1,16 @@
+
 import PanelUsuario from '../../components/dashboard/PanelUsuario'
 
 const modulos = [
   {
     titulo: 'Mis experiencias',
-    descripcion: 'Registra y administra tus servicios turisticos.',
+    descripcion: 'Registra y administra tus servicios turísticos.',
     ruta: '/prestador/experiencias',
   },
   {
     titulo: 'Disponibilidad',
-    descripcion: 'Gestiona fechas, horarios y cupos.',
+    descripcion: 'Gestiona fechas, horarios y cupos de tus experiencias.',
+    ruta: '/prestador/disponibilidad',
   },
   {
     titulo: 'Reservas recibidas',
@@ -16,10 +18,10 @@ const modulos = [
   },
   {
     titulo: 'Mi emprendimiento',
-    descripcion: 'Consulta la informacion de tu negocio.',
+    descripcion: 'Consulta la información de tu negocio.',
   },
   {
-    titulo: 'Estadisticas',
+    titulo: 'Estadísticas',
     descripcion: 'Consulta el rendimiento de tus experiencias.',
   },
 ]
@@ -28,7 +30,7 @@ export default function PrestadorDashboard() {
   return (
     <PanelUsuario
       titulo="Panel del prestador"
-      descripcion="Administra tus experiencias y servicios turisticos."
+      descripcion="Administra tus experiencias y servicios turísticos."
       modulos={modulos}
     />
   )
