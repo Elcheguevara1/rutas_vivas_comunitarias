@@ -13,6 +13,7 @@ import { PrestadoresModule } from './prestadores/prestadores.module';
 import { ExperienciasModule } from './experiencias/experiencias.module';
 import { DisponibilidadModule } from './disponibilidad/disponibilidad.module';
 import { ReservasModule } from './reservas/reservas.module';
+import { EstadisticasModule } from './estadisticas/estadisticas.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { ReservasModule } from './reservas/reservas.module';
     ExperienciasModule,
     DisponibilidadModule,
     ReservasModule,
+    EstadisticasModule,
   ],
 
   controllers: [AppController],
