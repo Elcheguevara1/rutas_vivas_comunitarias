@@ -1,3 +1,4 @@
+
 import {
   Controller,
   Get,
@@ -17,9 +18,13 @@ import { CrearPrestadorDto } from './dto/crear-prestador.dto';
 import { ActualizarEstadoDto } from './dto/actualizar-estado.dto';
 import { BuscarPrestadoresDto } from './dto/buscar-prestadores.dto';
 import { PrestadoresCercanosDto } from './dto/prestadores-cercanos.dto';
+import { ActualizarPrestadorDto } from './dto/actualizar-prestador.dto';
 
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import type { AuthenticatedRequest } from '../auth/guards/jwt-auth.guard';
+
+import type {
+  AuthenticatedRequest,
+} from '../auth/guards/jwt-auth.guard';
 
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -30,19 +35,34 @@ export class PrestadoresController {
     private readonly prestadoresService: PrestadoresService,
   ) {}
 
-  // GET /api/prestadores
+  private obtenerIdUsuario(
+    request: AuthenticatedRequest,
+  ): string {
+    if (!request.usuario) {
+      throw new UnauthorizedException(
+        'Usuario no autenticado',
+      );
+    }
+
+    return request.usuario.id_usuario;
+  }
+
+  // Listar prestadores aprobados.
+
   @Get()
   findAll(@Query() dto: BuscarPrestadoresDto) {
     return this.prestadoresService.findAll(dto);
   }
 
-  // GET /api/prestadores/cercanos
+  // Consultar prestadores cercanos.
+
   @Get('cercanos')
   findCercanos(@Query() dto: PrestadoresCercanosDto) {
     return this.prestadoresService.findCercanos(dto);
   }
 
-  // GET /api/prestadores/admin/listado
+  // Listado administrativo.
+
   @Get('admin/listado')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('administrador')
@@ -50,13 +70,43 @@ export class PrestadoresController {
     return this.prestadoresService.findAllAdmin();
   }
 
-  // GET /api/prestadores/:id
+  // Consultar emprendimiento propio.
+
+  @Get('mi-emprendimiento')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('prestador')
+  obtenerMiEmprendimiento(
+    @Req() request: AuthenticatedRequest,
+  ) {
+    return this.prestadoresService.obtenerMiEmprendimiento(
+      this.obtenerIdUsuario(request),
+    );
+  }
+
+  // Actualizar emprendimiento propio.
+
+  @Patch('mi-emprendimiento')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('prestador')
+  actualizarMiEmprendimiento(
+    @Req() request: AuthenticatedRequest,
+    @Body() dto: ActualizarPrestadorDto,
+  ) {
+    return this.prestadoresService.actualizarMiEmprendimiento(
+      this.obtenerIdUsuario(request),
+      dto,
+    );
+  }
+
+  // Consultar prestador aprobado por ID.
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.prestadoresService.findOne(id);
   }
 
-  // POST /api/prestadores
+  // Registrar solicitud de prestador.
+
   @Post()
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('visitante')
@@ -64,19 +114,14 @@ export class PrestadoresController {
     @Req() request: AuthenticatedRequest,
     @Body() dto: CrearPrestadorDto,
   ) {
-    if (!request.usuario) {
-      throw new UnauthorizedException(
-        'Usuario no autenticado',
-      );
-    }
-
     return this.prestadoresService.create(
-      request.usuario.id_usuario,
+      this.obtenerIdUsuario(request),
       dto,
     );
   }
 
-  // PATCH /api/prestadores/:id/estado
+  // Actualizar estado administrativo.
+
   @Patch(':id/estado')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('administrador')

@@ -1,3 +1,4 @@
+import { ActualizarPrestadorDto } from './dto/actualizar-prestador.dto';
 import {
   Injectable,
   NotFoundException,
@@ -28,6 +29,196 @@ export class PrestadoresService {
         'El identificador del prestador no es valido',
       );
     }
+  }
+
+
+  // Consultar emprendimiento del prestador autenticado.
+  async obtenerMiEmprendimiento(idUsuario: string) {
+    this.validarId(idUsuario);
+
+    const resultado = await this.databaseService.query(
+      `
+      SELECT
+        p.id_prestador,
+        p.id_usuario,
+        p.nombre_comercial,
+        p.descripcion,
+        p.categoria,
+        p.direccion,
+        p.telefono_contacto,
+        ST_Y(p.ubicacion::geometry) AS latitud,
+        ST_X(p.ubicacion::geometry) AS longitud,
+        p.imagen_url,
+        p.estado,
+        p.fecha_registro,
+        u.nombres,
+        u.apellidos,
+        u.correo,
+        u.rol,
+        u.activo
+      FROM prestadores p
+      INNER JOIN usuarios u
+        ON p.id_usuario = u.id_usuario
+      WHERE p.id_usuario = $1
+        AND p.estado = 'aprobado'
+        AND u.activo = TRUE
+        AND u.rol = 'prestador'
+      `,
+      [idUsuario],
+    );
+
+    if (resultado.rows.length === 0) {
+      throw new NotFoundException(
+        'Emprendimiento propio no encontrado',
+      );
+    }
+
+    return {
+      prestador: resultado.rows[0],
+    };
+  }
+
+  // Actualizar datos comerciales del emprendimiento propio.
+  async actualizarMiEmprendimiento(
+    idUsuario: string,
+    dto: ActualizarPrestadorDto,
+  ) {
+    this.validarId(idUsuario);
+
+    const campos: string[] = [];
+    const parametros: unknown[] = [idUsuario];
+
+    const agregarCampo = (
+      campo: string,
+      valor: unknown,
+    ) => {
+      parametros.push(valor);
+      campos.push(
+        `${campo} = $${parametros.length}`,
+      );
+    };
+
+    if (dto.nombre_comercial !== undefined) {
+      agregarCampo(
+        'nombre_comercial',
+        dto.nombre_comercial,
+      );
+    }
+
+    if (dto.descripcion !== undefined) {
+      agregarCampo(
+        'descripcion',
+        dto.descripcion || null,
+      );
+    }
+
+    if (dto.categoria !== undefined) {
+      agregarCampo(
+        'categoria',
+        dto.categoria,
+      );
+    }
+
+    if (dto.direccion !== undefined) {
+      agregarCampo(
+        'direccion',
+        dto.direccion || null,
+      );
+    }
+
+    if (dto.telefono_contacto !== undefined) {
+      agregarCampo(
+        'telefono_contacto',
+        dto.telefono_contacto || null,
+      );
+    }
+
+    if (dto.imagen_url !== undefined) {
+      agregarCampo(
+        'imagen_url',
+        dto.imagen_url || null,
+      );
+    }
+
+    if (
+      dto.latitud !== undefined ||
+      dto.longitud !== undefined
+    ) {
+      if (
+        dto.latitud === undefined ||
+        dto.longitud === undefined
+      ) {
+        throw new BadRequestException(
+          'Debe proporcionar latitud y longitud',
+        );
+      }
+
+      parametros.push(dto.longitud);
+      const posicionLongitud = parametros.length;
+
+      parametros.push(dto.latitud);
+      const posicionLatitud = parametros.length;
+
+      campos.push(
+        `ubicacion = ST_SetSRID(
+          ST_MakePoint(
+            $${posicionLongitud}::double precision,
+            $${posicionLatitud}::double precision
+          ),
+          4326
+        )::geography`,
+      );
+    }
+
+    if (campos.length === 0) {
+      throw new BadRequestException(
+        'No se proporcionaron datos para actualizar',
+      );
+    }
+
+    const resultado = await this.databaseService.query(
+      `
+      UPDATE prestadores p
+      SET ${campos.join(', ')}
+      FROM usuarios u
+      WHERE p.id_usuario = $1
+        AND u.id_usuario = p.id_usuario
+        AND p.estado = 'aprobado'
+        AND u.activo = TRUE
+        AND u.rol = 'prestador'
+      RETURNING
+        p.id_prestador,
+        p.id_usuario,
+        p.nombre_comercial,
+        p.descripcion,
+        p.categoria,
+        p.direccion,
+        p.telefono_contacto,
+        ST_Y(p.ubicacion::geometry) AS latitud,
+        ST_X(p.ubicacion::geometry) AS longitud,
+        p.imagen_url,
+        p.estado,
+        p.fecha_registro,
+        u.nombres,
+        u.apellidos,
+        u.correo,
+        u.rol,
+        u.activo
+      `,
+      parametros,
+    );
+
+    if (resultado.rows.length === 0) {
+      throw new NotFoundException(
+        'Emprendimiento propio no encontrado',
+      );
+    }
+
+    return {
+      mensaje:
+        'Emprendimiento actualizado correctamente',
+      prestador: resultado.rows[0],
+    };
   }
 
   // Listar prestadores aprobados

@@ -84,6 +84,10 @@ const ReservasRecibidasPage = lazy(
   () => import('./pages/prestador/ReservasRecibidasPage')
 )
 
+const MiEmprendimientoPage = lazy(
+  () => import('./pages/prestador/MiEmprendimientoPage')
+)
+
 // MODULO DEL ADMINISTRADOR
 
 const AdminDashboard = lazy(
@@ -267,6 +271,15 @@ export default function App() {
               element={
                 <ProtectedRoute roles={['prestador']}>
                   <ReservasRecibidasPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/prestador/emprendimiento"
+              element={
+                <ProtectedRoute roles={['prestador']}>
+                  <MiEmprendimientoPage />
                 </ProtectedRoute>
               }
             />
